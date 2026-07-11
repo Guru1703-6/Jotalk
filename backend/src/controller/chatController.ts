@@ -4,6 +4,9 @@ import { Chat } from "../models/Chat";
 import { Types } from "mongoose";
 
 
+
+
+
 export async function getChats(req:AuthRequest,res:Response,next:NextFunction) {
 
     try {
@@ -41,11 +44,15 @@ export async function getChats(req:AuthRequest,res:Response,next:NextFunction) {
 
 
 export async function getOrCreateChat(req:AuthRequest,res:Response,next:NextFunction) {
+   
 
     try {
         
+  
+      type ChatParams = {participantId: string;};
+       
         const userId=req.userId;
-        const { participantId }=req.params;
+        const participantId = req.params.participantId as string;
 
         if(!participantId)
         {
