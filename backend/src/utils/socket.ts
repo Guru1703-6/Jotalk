@@ -6,9 +6,7 @@ import { Chat } from "../models/Chat";
 import { Message } from "../models/Message";
 import { Types } from "mongoose";
 
-interface SocketWithUserId extends Socket {
-    userId:string;
-}
+
 
 //store onlneuser in memory: userId -> socketId
 export const onlineUsers:Map<string,string> = new Map()
@@ -16,8 +14,8 @@ export const onlineUsers:Map<string,string> = new Map()
 export const intializeSocket = (httpServer:HttpServer) =>{
 
 const allowedOrigins =[
-    "http://localhost:5173",//Expo mobile
-    "http://localhost:8081",// Vite web dev
+    "http://localhost:5173",// Vite web dev
+    "http://localhost:8081",// Expo mobile
      process.env.FRONTEND_URL as string,//production
 ];
 
@@ -41,7 +39,7 @@ const allowedOrigins =[
 
      if(!user) return next(new Error("User not found"));
 
-     (socket as SocketWithUserId) .userId = user.id;
+     socket.data.userId = user.id;
      next();
 
     } catch (error) {
@@ -53,7 +51,7 @@ const allowedOrigins =[
  //this "connection" event name is special and should  be written like this
  //it's the event that is triggered when a new client connects to the server
  io.on("connection", (socket) => {
-    const userId = (socket as SocketWithUserId).userId
+    const userId = socket.data.userId;
 
 
     //send list of currently online users to the newly  connected client
@@ -105,7 +103,7 @@ const allowedOrigins =[
         chat.lastMessageAt =new Date();
         await chat.save();
 
-        await message.populate("sender","name email avatar");
+        await message.populate("sender","name  avatar");
 
         //emit to chat room for user inside the chat
         io.to('chat:${chatId}').emit("new-messagee",message);
